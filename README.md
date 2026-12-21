@@ -297,14 +297,61 @@ cd ..
 
 ---
 
-## Screenshots
+## Project Screenshots
 
-Add screenshots of the running application inside a `screenshots/` folder and link them here:
+### 1. Dashboard Overview
+Live hotel operations summary displaying total hotels, total rooms, available and occupied rooms, reservation count, recent reservations, and the current month's occupancy chart.
 
-- **Dashboard:** *(Overview KPIs, recent reservations & monthly occupancy chart)*
-- **Hotels & Rooms:** *(Hotel CRUD, room inventory, date availability filters & sorting)*
-- **Reservations & Stays:** *(Atomic booking, cancellation, check-in & check-out)*
-- **Bills & Reports:** *(Invoice modal/download & Transform Stream occupancy breakdown)*
+![Dashboard Overview](docs/screenshots/dashboard.jpg)
+
+---
+
+### 2. Hotels Management
+View all registered hotel properties with address, city, rating, and actions to add or edit hotels.
+
+![Hotels Management](docs/screenshots/hotels.jpg)
+
+---
+
+### 3. Rooms & Availability Filters
+Manage room inventory and room types with combined filtering by hotel name, room type, price range, check-in/check-out date availability, and sorting.
+
+![Rooms & Availability Filters](docs/screenshots/rooms.jpg)
+
+---
+
+### 4. Reservations
+Create date-range reservations with atomic double-booking prevention, view reservation statuses, and cancel eligible bookings.
+
+![Reservations](docs/screenshots/reservations.jpg)
+
+---
+
+### 5. Check-In / Check-Out
+Process guest check-ins for confirmed reservations, check out active stays with automatic bill generation, and review complete stay history.
+
+![Check-In / Check-Out](docs/screenshots/check-in-out.jpg)
+
+---
+
+### 6. Bills & Invoices
+Browse all automatically generated checkout bills with quick actions to inspect details or download `.txt` invoices.
+
+![Bills & Invoices](docs/screenshots/bills.jpg)
+
+---
+
+### 7. Bill Details Modal
+Detailed breakdown of a generated checkout bill including guest, hotel, room, booked dates, nights, nightly rate, total amount, file path, and direct `.txt` download.
+
+![Bill Details Modal](docs/screenshots/bill-details.jpg)
+
+---
+
+### 8. Occupancy Reports
+Monthly room occupancy report powered by the custom Node.js `Transform` stream, featuring month and hotel filters alongside the Recharts bar chart visualization.
+
+![Occupancy Reports](docs/screenshots/occupancy-reports.jpg)
 
 ---
 
