@@ -1,0 +1,71 @@
+const fs = require('fs');
+const path = require('path');
+
+const BILLS_DIR = path.join(__dirname, '..', 'bills');
+
+function calculateNights(checkInDate, checkOutDate) {
+  const start = new Date(`${checkInDate}T00:00:00Z`);
+  const end = new Date(`${checkOutDate}T00:00:00Z`);
+  const diffMs = end.getTime() - start.getTime();
+  return Math.round(diffMs / (1000 * 60 * 60 * 24));
+}
+
+function formatBillText({
+  billId,
+  hotelName,
+  guestName,
+  roomNumber,
+  roomType,
+  checkInDate,
+  checkOutDate,
+  numNights,
+  nightlyRate,
+  totalAmount,
+  generatedDate,
+}) {
+  return [
+    '========================================',
+    '        HOTEL RESERVATION BILL          ',
+    '========================================',
+    `Bill ID        : ${billId}`,
+    `Hotel Name     : ${hotelName}`,
+    `Guest Name     : ${guestName}`,
+    `Room Number    : ${roomNumber}`,
+    `Room Type      : ${roomType}`,
+    `Check-in Date  : ${checkInDate}`,
+    `Check-out Date : ${checkOutDate}`,
+    `Number of Nights: ${numNights}`,
+    `Price per Night: Rs. ${Number(nightlyRate).toFixed(2)}`,
+    '----------------------------------------',
+    `Total Amount   : Rs. ${Number(totalAmount).toFixed(2)}`,
+    '----------------------------------------',
+    `Generated Date : ${generatedDate}`,
+    '========================================',
+    '  Thank you for staying with us!        ',
+    '========================================',
+    '',
+  ].join('\n');
+}
+
+async function generateBillFile(billDetails) {
+  if (!fs.existsSync(BILLS_DIR)) {
+    fs.mkdirSync(BILLS_DIR, { recursive: true });
+  }
+
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const fileName = `bill_${billDetails.billId}_stay_${billDetails.stayId}_${timestamp}.txt`;
+  const absolutePath = path.join(BILLS_DIR, fileName);
+  const relativePath = path.join('bills', fileName).replace(/\\/g, '/');
+
+  const content = formatBillText(billDetails);
+  await fs.promises.writeFile(absolutePath, content, 'utf8');
+
+  return { fileName, absolutePath, relativePath };
+}
+
+module.exports = {
+  BILLS_DIR,
+  calculateNights,
+  formatBillText,
+  generateBillFile,
+};
