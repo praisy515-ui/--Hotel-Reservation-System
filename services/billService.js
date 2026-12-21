@@ -1,7 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const BILLS_DIR = path.join(__dirname, '..', 'bills');
+const defaultBillsDir = path.join(__dirname, '..', 'bills');
+const BILLS_DIR = process.env.BILLS_DIR ? path.resolve(process.env.BILLS_DIR) : defaultBillsDir;
+const isCustomBillsDir = path.resolve(BILLS_DIR) !== path.resolve(defaultBillsDir);
 
 function calculateNights(checkInDate, checkOutDate) {
   const start = new Date(`${checkInDate}T00:00:00Z`);
@@ -55,12 +57,22 @@ async function generateBillFile(billDetails) {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const fileName = `bill_${billDetails.billId}_stay_${billDetails.stayId}_${timestamp}.txt`;
   const absolutePath = path.join(BILLS_DIR, fileName);
-  const relativePath = path.join('bills', fileName).replace(/\\/g, '/');
+  const storedPath = isCustomBillsDir
+    ? absolutePath
+    : path.join('bills', fileName).replace(/\\/g, '/');
 
   const content = formatBillText(billDetails);
   await fs.promises.writeFile(absolutePath, content, 'utf8');
 
-  return { fileName, absolutePath, relativePath };
+  return { fileName, absolutePath, relativePath: storedPath };
+}
+
+function resolveBillFilePath(storedPath) {
+  if (!storedPath) return null;
+  if (path.isAbsolute(storedPath)) return storedPath;
+  const candidateInConfiguredDir = path.join(BILLS_DIR, path.basename(storedPath));
+  if (fs.existsSync(candidateInConfiguredDir)) return candidateInConfiguredDir;
+  return path.resolve(__dirname, '..', storedPath);
 }
 
 module.exports = {
@@ -68,4 +80,5 @@ module.exports = {
   calculateNights,
   formatBillText,
   generateBillFile,
+  resolveBillFilePath,
 };

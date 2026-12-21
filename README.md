@@ -371,6 +371,36 @@ All core backend, streaming, and frontend integration checks were executed and v
 
 ---
 
+## Deployment (Render + Netlify)
+
+### Backend on Render
+
+1. Create a new **Web Service** on [Render](https://render.com/) connected to this GitHub repository (or use the included [`render.yaml`](render.yaml) Blueprint).
+2. Configure:
+   - **Root Directory:** *(leave blank / repo root)*
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/`
+3. Environment Variables:
+   - `NODE_ENV=production`
+   - `CORS_ORIGIN=https://<your-netlify-site>.netlify.app` *(comma-separated if multiple origins)*
+   - `DB_PATH=./database/hotel.db` *(or `/var/data/hotel.db` with a Persistent Disk)*
+   - `BILLS_DIR=./bills` *(or `/var/data/bills` with a Persistent Disk)*
+4. **Persistent Storage Note:** Render's **Free** tier uses an **ephemeral filesystem** — any SQLite data or generated bill `.txt` files stored on it are reset on redeploy or spin-down restart. For permanent storage, upgrade to a paid Render instance, attach a **Persistent Disk** mounted at `/var/data`, and set `DB_PATH=/var/data/hotel.db` and `BILLS_DIR=/var/data/bills`.
+
+### Frontend on Netlify
+
+1. Create a new site on [Netlify](https://www.netlify.com/) connected to this GitHub repository.
+2. Configure:
+   - **Base Directory:** `frontend`
+   - **Build Command:** `npm run build`
+   - **Publish Directory:** `dist`
+3. Environment Variable:
+   - `VITE_API_URL=https://<your-render-backend>.onrender.com` *(no trailing slash)*
+4. SPA routing is pre-configured via [`frontend/netlify.toml`](frontend/netlify.toml) and [`frontend/public/_redirects`](frontend/public/_redirects).
+
+---
+
 ## Future Enhancements
 
 - Add user authentication and role-based access control (Admin / Receptionist / Guest).

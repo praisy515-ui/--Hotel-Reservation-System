@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: grandstay-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_PATH
+        value: ./database/hotel.db
+      - key: BILLS_DIR
+        value: ./bills
+    # For permanent SQLite & bill storage on Render, upgrade to a paid plan,
+    # mount a Persistent Disk at /var/data, and set:
+    #   DB_PATH=/var/data/hotel.db
+    #   BILLS_DIR=/var/data/bills

@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+// In local dev, defaults to "/api" (handled by Vite proxy -> http://localhost:3000).
+// In production (Netlify), set VITE_API_URL to your Render backend URL.
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 
 async function fetchJson(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {

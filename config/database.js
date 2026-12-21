@@ -2,8 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 
-const dbDir = path.join(__dirname, '..', 'database');
-const dbPath = path.join(dbDir, 'hotel.db');
+const defaultDbPath = path.join(__dirname, '..', 'database', 'hotel.db');
+const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : defaultDbPath;
+const dbDir = path.dirname(dbPath);
 
 // Ensure the database directory exists before opening hotel.db
 if (!fs.existsSync(dbDir)) {

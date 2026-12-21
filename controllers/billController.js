@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { all, get } = require('../config/database');
+const { resolveBillFilePath } = require('../services/billService');
 
 function parsePositiveInt(value) {
   const num = Number(value);
@@ -81,8 +82,8 @@ async function downloadBill(req, res) {
       return res.status(404).json({ error: 'Bill file path is missing.' });
     }
 
-    const absolutePath = path.resolve(__dirname, '..', bill.file_path);
-    if (!fs.existsSync(absolutePath)) {
+    const absolutePath = resolveBillFilePath(bill.file_path);
+    if (!absolutePath || !fs.existsSync(absolutePath)) {
       return res.status(404).json({ error: 'Bill file not found on disk.' });
     }
 
