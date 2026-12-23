@@ -46,6 +46,7 @@ Manual hotel booking spreadsheets and non-transactional booking forms often lead
 - **Monthly Occupancy Reporting** — Calculates occupied room nights and occupancy percentages grouped by room type, accurately handling stays that cross month boundaries and supporting optional `hotelId` filtering.
 - **Custom Node.js Transform Stream** — `OccupancyTransform` processes stay records streamed row-by-row from SQLite through `stream/promises` `pipeline()`.
 - **SQLite Database Persistence** — Auto-initializes schema and idempotent sample data on startup without duplicating rows; all records persist across server restarts.
+- **Role-Based Dual Login & Separate Portals** — Built-in `scrypt` salted password hashing and signed HMAC tokens power separate **Owner Login** (full management dashboard) and **Customer Login / Sign Up** (room search, booking, reservations & bills).
 - **React Dashboard** — Responsive navy-blue sidebar dashboard featuring live KPIs, recent reservations, interactive forms, tables, modals, and Recharts occupancy visualizations.
 
 ---
@@ -74,6 +75,7 @@ Hotel-Reservation-System/
 ├── config/
 │   └── database.js              # SQLite connection, schema init, seeding & transaction mutex
 ├── controllers/
+│   ├── authController.js        # Owner/Customer login, registration & token check
 │   ├── hotelController.js       # Hotels CRUD logic
 │   ├── roomTypeController.js    # Room types CRUD logic
 │   ├── roomController.js        # Rooms CRUD, filtering, availability & sorting
@@ -82,6 +84,7 @@ Hotel-Reservation-System/
 │   ├── billController.js        # Bill retrieval & streaming file download
 │   └── reportController.js      # Monthly occupancy report stream pipeline
 ├── routes/
+│   ├── authRoutes.js            # /auth
 │   ├── hotelRoutes.js           # /hotels
 │   ├── roomTypeRoutes.js        # /room-types
 │   ├── roomRoutes.js            # /rooms
@@ -98,9 +101,12 @@ Hotel-Reservation-System/
 ├── frontend/
 │   ├── src/
 │   │   ├── api/client.js        # Fetch client using Vite /api proxy
+│   │   ├── context/AuthContext.jsx # Auth state, session persistence & logout
 │   │   ├── components/Layout.jsx# Responsive navy sidebar & topbar shell
 │   │   ├── pages/
-│   │   │   ├── Dashboard.jsx    # Live KPIs, recent reservations & occupancy chart
+│   │   │   ├── Login.jsx        # Separate Owner & Customer login / sign-up
+│   │   │   ├── CustomerPortal.jsx # Customer room search, filter & Book Now modal
+│   │   │   ├── Dashboard.jsx    # Owner live KPIs, recent reservations & occupancy chart
 │   │   │   ├── Hotels.jsx       # Hotel management page
 │   │   │   ├── Rooms.jsx        # Rooms & Room Types management + filters
 │   │   │   ├── Reservations.jsx # Booking & cancellation page
@@ -160,6 +166,7 @@ erDiagram
 | `reservations` | `id`, `guest_name`, `room_id`, `check_in_date`, `check_out_date`, `status` | FK to `rooms`, `status` in (`confirmed`, `checked_in`, `checked_out`, `cancelled`) |
 | `stays` | `id`, `reservation_id`, `actual_check_in`, `actual_check_out`, `status` | FK to `reservations` (`UNIQUE` — prevents duplicate check-in) |
 | `bills` | `id`, `stay_id`, `num_nights`, `nightly_rate`, `total_amount`, `file_path` | FK to `stays` (`UNIQUE` — prevents duplicate bills) |
+| `users` | `id`, `name`, `email`, `password_hash`, `role`, `created_at` | `email` `UNIQUE`, `role` in (`owner`, `customer`) |
 
 > **Note:** `database/hotel.db` and generated `bills/*.txt` files are excluded from Git via `.gitignore` for privacy and repository hygiene. When cloned and started, `config/database.js` automatically creates `database/hotel.db` and seeds 3 hotels, 3 room types, and 12 sample rooms without duplicating rows on subsequent restarts.
 
@@ -185,6 +192,13 @@ Monthly occupancy reporting (`GET /reports/occupancy?month=YYYY-MM`) is powered 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/` | Returns API status message |
+
+### Authentication
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/auth/register` | Register a new customer account (`201` / `409` duplicate email) |
+| `POST` | `/auth/login` | Sign in as Owner or Customer (`200` / `401` invalid credentials) |
+| `GET` | `/auth/me` | Return authenticated user from `Authorization: Bearer <token>` |
 
 ### Hotels
 | Method | Endpoint | Description |
@@ -262,6 +276,19 @@ cd frontend
 npm install
 cd ..
 ```
+
+---
+
+## Demo Login Credentials
+
+Default accounts are seeded automatically on first startup (only when the `users` table is empty):
+
+| Portal | Email | Password | Access |
+|---|---|---|---|
+| **Owner** | `owner@grandstay.com` | `owner123` | Dashboard, Hotels, Rooms, Reservations, Check-In / Check-Out, Bills, Occupancy Reports |
+| **Customer** | `customer@grandstay.com` | `customer123` | Browse & Book Rooms, My Reservations, My Bills |
+
+Customers can also create new accounts from the **Customer Login** tab.
 
 ---
 

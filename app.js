@@ -7,6 +7,7 @@ const reservationRoutes = require('./routes/reservationRoutes');
 const stayRoutes = require('./routes/stayRoutes');
 const billRoutes = require('./routes/billRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -53,6 +54,7 @@ app.use('/reservations', reservationRoutes);
 app.use('/stays', stayRoutes);
 app.use('/bills', billRoutes);
 app.use('/reports', reportRoutes);
+app.use('/auth', authRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

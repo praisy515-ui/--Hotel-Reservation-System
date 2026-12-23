@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const sqlite3 = require('sqlite3').verbose();
 
 const defaultDbPath = path.join(__dirname, '..', 'database', 'hotel.db');
@@ -146,6 +147,24 @@ async function createTables() {
       FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE
     )
   `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer'
+        CHECK(role IN ('owner', 'customer')),
+      created_at TEXT NOT NULL
+    )
+  `);
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
 }
 
 async function seedSampleData() {
@@ -222,6 +241,21 @@ async function seedSampleData() {
 async function initDatabase() {
   await createTables();
   await seedSampleData();
+
+  const userCount = await get('SELECT COUNT(*) AS count FROM users');
+  if (userCount.count === 0) {
+    const now = new Date().toISOString();
+    await run(
+      'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
+      ['Hotel Owner', 'owner@grandstay.com', hashPassword('owner123'), 'owner', now]
+    );
+    await run(
+      'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
+      ['Demo Customer', 'customer@grandstay.com', hashPassword('customer123'), 'customer', now]
+    );
+    console.log('Seeded default owner and customer accounts.');
+  }
+
   console.log('Database initialization complete.');
 }
 

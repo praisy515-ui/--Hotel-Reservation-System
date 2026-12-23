@@ -3,9 +3,16 @@
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 
 async function fetchJson(path, options = {}) {
+  const token = localStorage.getItem('grandstay_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {}),
+  };
+
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers,
   });
 
   const contentType = response.headers.get('content-type') || '';
@@ -21,6 +28,19 @@ async function fetchJson(path, options = {}) {
 }
 
 export const api = {
+  // Auth
+  login: (email, password) =>
+    fetchJson('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  register: (name, email, password) =>
+    fetchJson('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    }),
+  getMe: () => fetchJson('/auth/me'),
+
   // Hotels
   getHotels: () => fetchJson('/hotels'),
   getHotelById: (id) => fetchJson(`/hotels/${id}`),

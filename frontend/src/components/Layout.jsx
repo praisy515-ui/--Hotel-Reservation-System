@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Building2,
@@ -11,10 +11,13 @@ import {
   Menu,
   X,
   Hotel,
+  LogOut,
+  Compass,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
-const NAV_ITEMS = [
+const OWNER_NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/hotels', label: 'Hotels', icon: Building2 },
   { to: '/rooms', label: 'Rooms', icon: BedDouble },
@@ -24,8 +27,15 @@ const NAV_ITEMS = [
   { to: '/reports', label: 'Occupancy Reports', icon: BarChart3 },
 ];
 
+const CUSTOMER_NAV_ITEMS = [
+  { to: '/customer', label: 'Browse & Book Rooms', icon: Compass, end: true },
+  { to: '/reservations', label: 'My Reservations', icon: CalendarCheck },
+  { to: '/bills', label: 'My Bills', icon: ReceiptText },
+];
+
 const ROUTE_TITLES = {
-  '/': 'Dashboard',
+  '/': 'Owner Dashboard',
+  '/customer': 'Customer Portal',
   '/hotels': 'Hotels Management',
   '/rooms': 'Rooms Inventory',
   '/reservations': 'Reservations',
@@ -35,9 +45,14 @@ const ROUTE_TITLES = {
 };
 
 export default function Layout() {
+  const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [apiStatus, setApiStatus] = useState('checking');
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const isOwner = user?.role === 'owner';
+  const navItems = isOwner ? OWNER_NAV_ITEMS : CUSTOMER_NAV_ITEMS;
 
   useEffect(() => {
     let active = true;
@@ -54,7 +69,12 @@ export default function Layout() {
     };
   }, []);
 
-  const currentTitle = ROUTE_TITLES[location.pathname] || 'Hotel Management';
+  function handleLogout() {
+    logout();
+    navigate('/login', { replace: true });
+  }
+
+  const currentTitle = ROUTE_TITLES[location.pathname] || 'GrandStay';
   const formattedDate = new Date().toLocaleDateString('en-IN', {
     weekday: 'short',
     day: 'numeric',
@@ -78,7 +98,7 @@ export default function Layout() {
             </div>
             <div>
               <div className="brand-title">GrandStay</div>
-              <div className="brand-subtitle">Hotel Management</div>
+              <div className="brand-subtitle">{isOwner ? 'Owner Portal' : 'Customer Portal'}</div>
             </div>
           </div>
           <button
@@ -92,8 +112,8 @@ export default function Layout() {
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary Navigation">
-          <div className="sidebar-section-label">Operations</div>
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          <div className="sidebar-section-label">{isOwner ? 'Operations' : 'Guest Menu'}</div>
+          {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -108,7 +128,23 @@ export default function Layout() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="api-status-pill">
+          <div className="sidebar-user">
+            <div>
+              <div className="sidebar-user-name">{user?.name}</div>
+              <div className="sidebar-user-role">{user?.role}</div>
+            </div>
+            <button
+              type="button"
+              className="logout-btn"
+              onClick={handleLogout}
+              title="Log out"
+              aria-label="Log out"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
+
+          <div className="api-status-pill" style={{ marginTop: 10 }}>
             <span
               className={`status-dot ${
                 apiStatus === 'online' ? 'online' : apiStatus === 'offline' ? 'offline' : ''
@@ -139,6 +175,7 @@ export default function Layout() {
             <h1 className="topbar-title">{currentTitle}</h1>
           </div>
           <div className="topbar-right">
+            <span className="role-pill">{isOwner ? 'Owner' : 'Customer'}</span>
             <span className="topbar-date">{formattedDate}</span>
           </div>
         </header>
